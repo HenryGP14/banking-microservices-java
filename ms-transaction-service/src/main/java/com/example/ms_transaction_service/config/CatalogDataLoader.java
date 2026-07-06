@@ -9,6 +9,15 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Precarga los catalogos de tipo de cuenta y tipo de movimiento al arrancar la app, para que
+ * el ambiente quede usable sin tener que insertarlos a mano en cada entorno nuevo. Es
+ * idempotente: si el registro ya existe por descripcion, no lo duplica.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Configuration
 @RequiredArgsConstructor
 public class CatalogDataLoader {
@@ -16,6 +25,14 @@ public class CatalogDataLoader {
     private final TipoCuentaRepository tipoCuentaRepository;
     private final TipoMovimientoRepository tipoMovimientoRepository;
 
+    /**
+     * Se ejecuta una vez al levantar el contexto de Spring (ver {@code CommandLineRunner}) y
+     * siembra los tipos de cuenta y movimiento basicos del negocio.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Bean
     CommandLineRunner loadCatalogData() {
         return args -> {

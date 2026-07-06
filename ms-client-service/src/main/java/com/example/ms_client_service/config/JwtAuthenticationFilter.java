@@ -15,6 +15,15 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+/**
+ * Lee el Bearer token de cada request, valida su firma y comprueba que la sesion siga activa
+ * en {@code SesionJwtRepository} (no revocada). Si todo encaja, autentica al cliente en el
+ * contexto de seguridad para el resto del filtro chain.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -22,6 +31,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtTokenProvider jwtTokenProvider;
     private final SesionJwtRepository sesionJwtRepository;
 
+    /**
+     * Valida el token contra la sesion persistida antes de autenticar; un token con firma
+     * valida pero ya revocado (logout) no otorga acceso.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,

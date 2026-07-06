@@ -11,12 +11,28 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+/**
+ * Deja constancia de quien hizo que sobre cuentas y movimientos. Usuario e IP se resuelven
+ * del contexto de la peticion actual, no se piden como parametro.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 public class AuditoriaService {
 
     private final AuditoriaRepository auditoriaRepository;
 
+    /**
+     * Guarda una fila de auditoria para la accion indicada, completando usuario/IP en
+     * automatico desde el contexto de seguridad y de la request HTTP en curso.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Transactional
     public void registrar(String entidad, Long entidadId, String accion, String estado) {
         Auditoria auditoria = new Auditoria();
@@ -30,6 +46,13 @@ public class AuditoriaService {
         auditoriaRepository.save(auditoria);
     }
 
+    /**
+     * Toma el id de cliente desde el principal ya autenticado por el filtro JWT.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     private Long resolveUsuarioId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof Long clienteId) {
@@ -38,6 +61,13 @@ public class AuditoriaService {
         return null;
     }
 
+    /**
+     * Recupera la IP remota del request HTTP activo via {@code RequestContextHolder}.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     private String resolveIp() {
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
             return attributes.getRequest().getRemoteAddr();

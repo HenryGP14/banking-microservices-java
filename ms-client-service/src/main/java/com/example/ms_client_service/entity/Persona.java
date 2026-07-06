@@ -52,6 +52,17 @@ public class Persona {
     @Convert(converter = AesAttributeConverter.class)
     private String telefono;
 
+    /**
+     * Recalcula el hash de la identificacion antes de cada insert/update. Se guarda aparte
+     * de {@code identificacion} (que va cifrada) porque el cifrado AES/GCM usa un IV distinto
+     * en cada operacion, entonces dos valores en claro iguales nunca dan el mismo texto
+     * cifrado; el hash si es estable y es lo que permite buscar/validar unicidad por
+     * identificacion sin descifrar toda la tabla.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @PrePersist
     @PreUpdate
     void updateIdentificacionHash() {
@@ -60,6 +71,13 @@ public class Persona {
         }
     }
 
+    /**
+     * Calcula el SHA-256 del valor en claro y lo devuelve en hexadecimal.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     private static String hashValue(String value) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

@@ -8,11 +8,26 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Define el esquema de seguridad Bearer para que Swagger UI pueda probar cuentas, movimientos
+ * y reportes usando el JWT que emite ms-client-service.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Configuration
 public class OpenApiConfig {
 
     private static final String BEARER_SCHEME = "bearerAuth";
 
+    /**
+     * Construye el documento OpenAPI con el candado "bearerAuth" ya cableado.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Bean
     public OpenAPI openApi() {
         return new OpenAPI()

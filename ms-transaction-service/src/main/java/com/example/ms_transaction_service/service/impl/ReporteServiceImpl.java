@@ -17,6 +17,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Implementacion de {@link ReporteService}. El nombre y la validez del cliente siempre se
+ * confirman contra ms-client-service; los movimientos y saldos son locales de este
+ * microservicio.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 public class ReporteServiceImpl implements ReporteService {
@@ -24,6 +33,15 @@ public class ReporteServiceImpl implements ReporteService {
     private final MovimientoRepository movimientoRepository;
     private final ClientGrpcClientService clientGrpcClientService;
 
+    /**
+     * Trae los movimientos del rango de fechas y, para cada uno, reconstruye el saldo previo
+     * restando el valor del movimiento al saldo que quedo tras aplicarlo
+     * ({@code saldo - valor = saldo anterior}), ya que solo se persiste el saldo resultante.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     @Transactional(readOnly = true)
     public ReporteEstadoCuentaResponse generarReporte(Long clienteId, LocalDate fechaInicio, LocalDate fechaFin) {
@@ -61,6 +79,14 @@ public class ReporteServiceImpl implements ReporteService {
                 .build();
     }
 
+    /**
+     * Resuelve primero el clienteId por identificacion contra ms-client-service y delega en
+     * {@link #generarReporte}; evita duplicar la logica de armado del reporte.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     @Transactional(readOnly = true)
     public ReporteEstadoCuentaResponse generarReportePorIdentificacion(

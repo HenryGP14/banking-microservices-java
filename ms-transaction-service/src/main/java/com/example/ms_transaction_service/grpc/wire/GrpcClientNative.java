@@ -17,6 +17,15 @@ import org.springframework.stereotype.Component;
 /**
  * Unica clase del cliente que usa tipos generados (target/) e io.grpc.
  * No editar archivos en target/generated-sources/protobuf.
+ *
+ * <p>Abre el canal hacia "client-service" una sola vez (al construirse) y lo reutiliza para
+ * todas las llamadas; cada envio reusa el traceId de MDC si ya existe uno (por ejemplo, el de
+ * la peticion REST que disparo la llamada), para que el log de ambos microservicios se pueda
+ * correlacionar.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
  */
 @Component
 @Slf4j
@@ -33,6 +42,15 @@ class GrpcClientNative {
         log.info("Cliente gRPC conectado a client-service");
     }
 
+    /**
+     * Serializa el mensaje, lo manda por el stub gRPC y traduce el {@code ListenableFuture}
+     * de Guava a un {@code CompletableFuture} de Java para que el resto del codigo no
+     * dependa de la libreria de gRPC.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     <T> CompletableFuture<T> send(ClientGrpcOperation operation, Object requestBody) {
         String traceId = resolveTraceId();
         log.info("gRPC OUT [{}] operacion={}", traceId, operation);
