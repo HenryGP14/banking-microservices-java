@@ -14,6 +14,13 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Solo objetos Java y JSON. Sin imports de io.grpc ni com.example.grpc.
+ *
+ * <p>Sabe que clase de DTO corresponde a cada {@link ClientGrpcOperation}, tanto para el
+ * request como para la respuesta, y hace de traductor JSON &lt;-&gt; objeto en ambas dianas.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
  */
 @Component
 @Slf4j
@@ -21,12 +28,27 @@ class GrpcWireAdapter {
 
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
+    /**
+     * Convierte el JSON del payload al DTO de request que le toca a la operacion.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     GrpcMessage<?> messageFromJson(ClientGrpcOperation operation, String payloadJson) {
         Object body = fromJson(payloadJson, requestType(operation));
         log.debug("Objeto recibido: operacion={}, tipo={}", operation, body.getClass().getSimpleName());
         return GrpcMessage.of(operation, body);
     }
 
+    /**
+     * Serializa el resultado de {@code GrpcOperationHandler} para meterlo en el
+     * {@code payloadJson} de la respuesta gRPC.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     String jsonFromBody(Object body) {
         String json = toJson(body);
         log.debug("Objeto enviado: tipo={}, bytes={}", body.getClass().getSimpleName(), json.length());

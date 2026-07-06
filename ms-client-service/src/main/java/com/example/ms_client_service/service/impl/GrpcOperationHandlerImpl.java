@@ -13,6 +13,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+/**
+ * Resuelve cada tipo de operacion gRPC entrante contra {@code ClienteRepository}. Cuando no
+ * encuentra el cliente no lanza excepcion: devuelve un DTO "vacio" con {@code encontrado=false}
+ * para que el llamador (otro microservicio) lo maneje sin depender de un stacktrace gRPC.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -20,6 +29,13 @@ public class GrpcOperationHandlerImpl implements GrpcOperationHandler {
 
     private final ClienteRepository clienteRepository;
 
+    /**
+     * Despacha segun {@code message.operation()} al metodo privado correspondiente.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     public Object handle(GrpcMessage<?> message) {
         log.info("Procesando operacion gRPC: {}", message.operation());
@@ -49,6 +65,14 @@ public class GrpcOperationHandlerImpl implements GrpcOperationHandler {
                 });
     }
 
+    /**
+     * Un cliente solo se considera "valido" si existe y ademas esta activo; usado por
+     * ms-transaction-service antes de dejar operar una cuenta.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     private ValidateClientResultDto handleValidateClient(ValidateClientDto payload) {
         ValidateClientResultDto result = clienteRepository.findById(payload.clientId())
                 .filter(Cliente::isActivo)

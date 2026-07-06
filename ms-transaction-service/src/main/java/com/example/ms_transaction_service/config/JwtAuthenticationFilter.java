@@ -14,12 +14,31 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+/**
+ * Autentica cada request validando el JWT emitido por ms-client-service (comparte el mismo
+ * {@code jwt.secret}). A diferencia del filtro homonimo en ms-client-service, aqui no se
+ * consulta ninguna tabla de sesiones: si la firma y la expiracion son validas, se confia en el
+ * token; el logout/revocacion de sesion vive solo en el otro microservicio.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider jwtTokenProvider;
 
+    /**
+     * Si el header Bearer trae un token valido, deja autenticado al cliente para el resto
+     * de la cadena de filtros; si no, sigue el flujo sin autenticacion (la ruta protegida
+     * fallara mas adelante en {@code SecurityConfig}).
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,

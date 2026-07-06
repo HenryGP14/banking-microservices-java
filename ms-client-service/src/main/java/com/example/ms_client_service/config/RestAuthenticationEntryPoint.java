@@ -13,6 +13,10 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Responde con el mismo sobre BasicResponse cuando falta el token, es invalido o expiro,
  * en vez de dejar que Spring Security devuelva un 403 vacio sin explicacion.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
  */
 @Component
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
@@ -21,6 +25,14 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
+    /**
+     * Se dispara cuando Spring Security rechaza el request antes de llegar al controller;
+     * arma manualmente el JSON de error porque aqui no hay un {@code @ExceptionHandler} activo.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     public void commence(
             HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) {

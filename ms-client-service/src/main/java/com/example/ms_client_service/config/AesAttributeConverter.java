@@ -10,6 +10,14 @@ import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
+/**
+ * Cifra/descifra los campos sensibles de Persona (identificacion, direccion, telefono) antes
+ * de que JPA los guarde o lea de la base de datos. Usa AES/GCM con IV aleatorio por operacion.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Converter
 public class AesAttributeConverter implements AttributeConverter<String, String> {
 
@@ -19,6 +27,14 @@ public class AesAttributeConverter implements AttributeConverter<String, String>
 
     private static volatile SecretKeySpec secretKey;
 
+    /**
+     * Deriva la clave AES-256 a partir del secreto de {@code crypto.aes.secret}; la llama
+     * {@link CryptoConfig} una sola vez al arrancar el contexto de Spring.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     public static void init(String secret) {
         byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
         if (keyBytes.length != 32) {
@@ -29,6 +45,14 @@ public class AesAttributeConverter implements AttributeConverter<String, String>
         secretKey = new SecretKeySpec(keyBytes, "AES");
     }
 
+    /**
+     * Cifra el valor antes de persistirlo; antepone el IV al texto cifrado para poder
+     * descifrarlo despues.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     public String convertToDatabaseColumn(String attribute) {
         if (attribute == null) {
@@ -49,6 +73,14 @@ public class AesAttributeConverter implements AttributeConverter<String, String>
         }
     }
 
+    /**
+     * Descifra el valor leido de la columna: separa el IV de los primeros bytes y descifra
+     * el resto con la misma clave AES.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     public String convertToEntityAttribute(String dbData) {
         if (dbData == null) {

@@ -9,6 +9,16 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+/**
+ * Configura la cadena de seguridad HTTP: sin sesion (stateless), Swagger publico y todo lo
+ * demas (cuentas, movimientos, reportes) exige el JWT validado por
+ * {@link JwtAuthenticationFilter}. A diferencia de ms-client-service, aqui no hay ningun
+ * endpoint de negocio publico.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -17,6 +27,14 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
 
+    /**
+     * Solo deja publico Swagger; todo el resto de rutas requiere el JWT que valida el filtro
+     * insertado antes del filtro estandar de usuario y contrasena.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())

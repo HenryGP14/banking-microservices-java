@@ -7,6 +7,14 @@ import org.springframework.stereotype.Component;
 
 /**
  * Fachada publica sin tipos de cable gRPC. Solo objetos Java.
+ *
+ * <p>Es la unica puerta que el resto del microservicio (por ejemplo
+ * {@code ClientGrpcClientServiceImpl}) usa para hablar con ms-client-service; internamente
+ * delega en {@link GrpcClientNative}, que si conoce los tipos generados de protobuf.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
  */
 @Component
 @RequiredArgsConstructor
@@ -14,6 +22,14 @@ public class ClientGrpcClientEndpoint {
 
     private final GrpcClientNative grpcClient;
 
+    /**
+     * Envia la operacion de forma asincrona y devuelve el future que se completa cuando
+     * ms-client-service responde (o falla).
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     public <T> CompletableFuture<T> sendAsync(ClientGrpcOperation operation, Object requestBody) {
         return grpcClient.send(operation, requestBody);
     }

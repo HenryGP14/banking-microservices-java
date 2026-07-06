@@ -17,6 +17,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * Genera un UUID de correlacion por peticion REST, lo expone en MDC (visible en todos los logs
  * de la peticion, incluida la eventual llamada gRPC saliente hacia ms-client-service) y lo
  * devuelve en el header X-Request-Id para que el cliente tambien pueda correlacionarlo.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -26,6 +30,14 @@ public class RequestTraceFilter extends OncePerRequestFilter {
     private static final String TRACE_ID_HEADER = "X-Request-Id";
     private static final String MDC_TRACE_ID = "traceId";
 
+    /**
+     * Corre primero en la cadena de filtros para que el traceId ya exista en MDC antes de
+     * que cualquier otro componente empiece a loguear esta peticion.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)

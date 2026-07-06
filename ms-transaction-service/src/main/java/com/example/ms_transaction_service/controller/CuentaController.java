@@ -19,6 +19,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * CRUD de cuentas bancarias del cliente autenticado. El clienteId nunca viaja en la URL ni en
+ * el body: sale del JWT, asi que un cliente jamas puede operar cuentas ajenas desde aqui.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @RestController
 @RequestMapping("/api/cuentas")
 @RequiredArgsConstructor
@@ -26,6 +34,13 @@ public class CuentaController {
 
     private final CuentaService cuentaService;
 
+    /**
+     * Lista unicamente las cuentas del cliente autenticado.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @GetMapping
     public BasicResponse<List<CuentaResponse>> findAll(Authentication authentication) {
         Long clienteId = (Long) authentication.getPrincipal();
@@ -35,6 +50,13 @@ public class CuentaController {
                 cuentaService.findAllByCliente(clienteId));
     }
 
+    /**
+     * Abre una cuenta nueva para el cliente autenticado.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @PostMapping
     public ResponseEntity<BasicResponse<CuentaResponse>> create(
             Authentication authentication, @Valid @RequestBody CuentaRequest request) {
@@ -46,6 +68,14 @@ public class CuentaController {
                         cuentaService.create(clienteId, request)));
     }
 
+    /**
+     * Edita una cuenta puntual; el service valida ademas que la cuenta {@code id} sea
+     * realmente del cliente autenticado, no basta con estar logueado.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @PatchMapping("/{id}")
     public BasicResponse<CuentaResponse> partialUpdate(
             Authentication authentication, @PathVariable Long id, @RequestBody CuentaRequest request) {
@@ -56,6 +86,13 @@ public class CuentaController {
                 cuentaService.partialUpdate(id, clienteId, request));
     }
 
+    /**
+     * Da de baja la cuenta {@code id}, siempre que pertenezca al cliente autenticado.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @DeleteMapping("/{id}")
     public BasicResponse<Void> delete(Authentication authentication, @PathVariable Long id) {
         Long clienteId = (Long) authentication.getPrincipal();

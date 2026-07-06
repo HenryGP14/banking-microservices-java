@@ -14,6 +14,14 @@ import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+/**
+ * Firma, valida y lee los JWT de sesion del cliente. La clave y el tiempo de expiracion salen
+ * de la configuracion ({@code jwt.secret}, {@code jwt.expiration-ms}).
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Component
 public class JwtTokenProvider {
 
@@ -27,6 +35,14 @@ public class JwtTokenProvider {
         this.expirationMs = expirationMs;
     }
 
+    /**
+     * Genera el token de sesion firmado para el cliente autenticado, con expiracion segun
+     * {@code jwt.expiration-ms}.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     public String generateToken(Long clientId) {
         Instant now = Instant.now();
         return Jwts.builder()
@@ -37,11 +53,26 @@ public class JwtTokenProvider {
                 .compact();
     }
 
+    /**
+     * Extrae el id del cliente desde el subject del token ya verificado.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     public Long getClientIdFromToken(String token) {
         Claims claims = parseClaims(token);
         return Long.parseLong(claims.getSubject());
     }
 
+    /**
+     * Comprueba firma y expiracion del token; cualquier fallo de parseo (firma invalida,
+     * expirado, malformado) se traduce simplemente en false.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     public boolean isTokenValid(String token) {
         try {
             parseClaims(token);
@@ -51,11 +82,27 @@ public class JwtTokenProvider {
         }
     }
 
+    /**
+     * Devuelve la fecha de expiracion del token en la zona horaria del servidor, util para
+     * guardarla junto a la sesion en {@code SesionJwt}.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     public LocalDateTime getExpiration(String token) {
         Date expiration = parseClaims(token).getExpiration();
         return LocalDateTime.ofInstant(expiration.toInstant(), ZoneId.systemDefault());
     }
 
+    /**
+     * Calcula el hash SHA-256 del token: es lo que se guarda como identificador de sesion,
+     * nunca el JWT en texto plano.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     public String hashToken(String token) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

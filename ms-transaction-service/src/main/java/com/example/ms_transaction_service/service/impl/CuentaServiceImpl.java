@@ -18,6 +18,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Implementacion de {@link CuentaService}. Antes de crear una cuenta valida contra
+ * ms-client-service (via gRPC) que el cliente exista y este activo; toda operacion sobre una
+ * cuenta existente reconfirma ademas que sea del cliente autenticado.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -41,6 +50,14 @@ public class CuentaServiceImpl implements CuentaService {
         return cuentaRepository.findByClienteId(clienteId).stream().map(this::toResponse).toList();
     }
 
+    /**
+     * Abre la cuenta: primero confirma via gRPC que el cliente exista y este activo, luego
+     * resuelve el numero de cuenta (manual o generado aleatoriamente) antes de guardar.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     @Transactional
     public CuentaResponse create(Long clienteId, CuentaRequest request) {
@@ -83,6 +100,14 @@ public class CuentaServiceImpl implements CuentaService {
         return toResponse(cuenta);
     }
 
+    /**
+     * Baja logica; solo marca {@code estado=false} para no perder el historial de
+     * movimientos asociados.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     @Transactional
     public void delete(Long id, Long clienteId) {
@@ -99,6 +124,14 @@ public class CuentaServiceImpl implements CuentaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Cuenta no encontrada con id: " + id));
     }
 
+    /**
+     * Si la cuenta existe pero es de otro cliente, se responde igual que si no existiera
+     * (404), para no revelar a un usuario que un numero de cuenta ajeno esta en uso.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     private Cuenta getCuentaPropia(Long id, Long clienteId) {
         Cuenta cuenta = getCuenta(id);
         if (!cuenta.getClienteId().equals(clienteId)) {
@@ -129,6 +162,15 @@ public class CuentaServiceImpl implements CuentaService {
         }
     }
 
+    /**
+     * Sortea numeros de {@code NUMERO_CUENTA_LONGITUD} digitos hasta encontrar uno libre;
+     * con el volumen actual de cuentas la colision es rara, pero por eso reintenta en loop
+     * en vez de fallar a la primera.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     private String generarNumeroCuentaUnico() {
         String numero;
         do {
@@ -137,6 +179,15 @@ public class CuentaServiceImpl implements CuentaService {
         return numero;
     }
 
+    /**
+     * Enriquece la respuesta con el nombre del cliente pidiendolo por gRPC; si
+     * ms-client-service no responde, no se rompe la consulta de cuentas, simplemente el
+     * nombre queda null.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     private CuentaResponse toResponse(Cuenta cuenta) {
         String nombreCliente = null;
         try {

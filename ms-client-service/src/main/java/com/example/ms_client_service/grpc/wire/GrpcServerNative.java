@@ -18,6 +18,14 @@ import org.springframework.grpc.server.service.GrpcService;
 /**
  * Unica clase del servidor que usa tipos generados (target/) e io.grpc.
  * No editar archivos en target/generated-sources/protobuf.
+ *
+ * <p>Recibe el request tal cual llega por el wire, lo traduce a un {@link GrpcMessage} de
+ * dominio via {@link GrpcWireAdapter} y delega la logica real a {@link GrpcOperationHandler};
+ * este servidor no sabe nada de reglas de negocio, solo de traducir y responder.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
  */
 @GrpcService
 @RequiredArgsConstructor
@@ -29,6 +37,15 @@ class GrpcServerNative extends ClientGrpcServiceGrpc.ClientGrpcServiceImplBase {
     private final GrpcWireAdapter wireAdapter;
     private final GrpcOperationHandler operationHandler;
 
+    /**
+     * Propaga el traceId recibido (o genera uno nuevo) para correlacionar el log de esta
+     * llamada con el del microservicio que la origino; cualquier excepcion se traduce a un
+     * {@code Status} gRPC en vez de dejar la conexion colgada.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     public void execute(GrpcRequest wireRequest, StreamObserver<GrpcResponse> responseObserver) {
         String traceId = wireRequest.getTraceId().isBlank()

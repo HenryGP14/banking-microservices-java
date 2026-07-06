@@ -21,6 +21,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Implementacion de {@link ClienteService}. Cada operacion que modifica datos deja rastro en
+ * {@link AuditoriaService}, y la identificacion se valida como unica antes de guardar (alta,
+ * update completo y patch).
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 public class ClienteServiceImpl implements ClienteService {
@@ -48,6 +57,14 @@ public class ClienteServiceImpl implements ClienteService {
         return toResponse(getCliente(id));
     }
 
+    /**
+     * Da de alta al cliente; encripta la contrasenia y rechaza identificaciones ya
+     * registradas antes de tocar la base de datos.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     @Transactional
     public ClienteResponse create(ClienteRequest request) {
@@ -60,6 +77,14 @@ public class ClienteServiceImpl implements ClienteService {
         return toResponse(cliente);
     }
 
+    /**
+     * Reemplaza todos los campos editables. La contrasenia solo se re-encripta si vino
+     * informada; si el request la trae vacia o nula se conserva la actual.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     @Transactional
     public ClienteResponse update(Long id, ClienteRequest request) {
@@ -74,6 +99,14 @@ public class ClienteServiceImpl implements ClienteService {
         return toResponse(cliente);
     }
 
+    /**
+     * Version "PATCH" de update: cada campo del request se aplica solo si no es null, para
+     * poder mandar un body parcial sin pisar el resto del cliente con nulls.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     @Transactional
     public ClienteResponse partialUpdate(Long id, ClienteRequest request) {
@@ -108,6 +141,14 @@ public class ClienteServiceImpl implements ClienteService {
         return toResponse(cliente);
     }
 
+    /**
+     * No borra la fila: pone {@code estado=false} para conservar el historial e integridad
+     * referencial con cuentas/movimientos de otros microservicios.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     @Transactional
     public void delete(Long id) {
@@ -117,6 +158,14 @@ public class ClienteServiceImpl implements ClienteService {
         auditoriaService.registrar(ENTIDAD_CLIENTE, id, "ELIMINAR", "Eliminado");
     }
 
+    /**
+     * Verifica identificacion + contrasenia (BCrypt) y que el cliente este activo; si pasa,
+     * genera el JWT y guarda la sesion en {@code SesionJwt} con su hash, no el token en claro.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     @Transactional
     public LoginResponse login(LoginRequest request, HttpServletRequest httpRequest) {
@@ -160,6 +209,14 @@ public class ClienteServiceImpl implements ClienteService {
         cliente.setEstado(request.getEstado());
     }
 
+    /**
+     * Corta el alta/edicion si la identificacion ya la tiene otro cliente; al editar se
+     * excluye el propio id para no chocar contra si mismo cuando no cambia el valor.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     private void ensureIdentificacionDisponible(String identificacion, Long clienteIdExcluido) {
         clienteRepository.findByIdentificacion(identificacion)
                 .filter(cliente -> clienteIdExcluido == null || !cliente.getIdPersona().equals(clienteIdExcluido))

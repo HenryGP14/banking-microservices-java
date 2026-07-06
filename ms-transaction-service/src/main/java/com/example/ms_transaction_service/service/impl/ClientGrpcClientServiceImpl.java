@@ -13,6 +13,16 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+/**
+ * Implementacion de {@link ClientGrpcClientService}: envia la llamada gRPC de forma asincrona
+ * y espera la respuesta con un timeout fijo de {@value #TIMEOUT_SECONDS} segundos. Si
+ * ms-client-service no responde a tiempo o falla, la llamada no se cuelga: se traduce en
+ * excepcion para que el flujo de negocio la maneje.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -48,6 +58,16 @@ public class ClientGrpcClientServiceImpl implements ClientGrpcClientService {
         }
     }
 
+    /**
+     * A diferencia de las consultas de arriba, aqui la respuesta "cliente invalido" no es un
+     * error de infraestructura sino una regla de negocio: se propaga como
+     * {@code IllegalArgumentException} sin envolver, para que el caller distinga "cliente
+     * invalido" de "no se pudo consultar".
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @Override
     public void validateClientOrThrow(Long clientId) {
         try {

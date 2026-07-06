@@ -20,6 +20,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Deposito, retiro, consulta y reversion de movimientos. Todas las operaciones se validan
+ * contra el cliente autenticado, nunca contra el numero de cuenta a secas.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
+ */
 @RestController
 @RequestMapping("/api/movimientos")
 @RequiredArgsConstructor
@@ -27,6 +35,14 @@ public class MovimientoController {
 
     private final MovimientoService movimientoService;
 
+    /**
+     * Lista el historial de una cuenta puntual; el service se encarga de rechazar la
+     * consulta si la cuenta no es del cliente autenticado.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @GetMapping
     public BasicResponse<List<MovimientoResponse>> findByNumeroCuenta(
             Authentication authentication, @RequestParam String numeroCuenta) {
@@ -37,6 +53,14 @@ public class MovimientoController {
                 movimientoService.findByNumeroCuenta(numeroCuenta, clienteId));
     }
 
+    /**
+     * Registra un deposito o retiro; el service valida saldo disponible antes de aplicar
+     * un retiro (ver {@code SaldoNoDisponibleException}).
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @PostMapping
     public ResponseEntity<BasicResponse<MovimientoResponse>> create(
             Authentication authentication, @Valid @RequestBody MovimientoRequest request) {
@@ -48,6 +72,14 @@ public class MovimientoController {
                         movimientoService.create(clienteId, request)));
     }
 
+    /**
+     * Anula un movimiento existente devolviendo el saldo afectado, dejando registrado el
+     * motivo de la reversion.
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     @DeleteMapping("/{id}")
     public BasicResponse<Void> revertir(
             Authentication authentication, @PathVariable Long id, @Valid @RequestBody MovimientoReversionRequest request) {

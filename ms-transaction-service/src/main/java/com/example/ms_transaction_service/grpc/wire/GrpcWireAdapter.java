@@ -14,6 +14,13 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Solo objetos Java y JSON. Sin imports de io.grpc ni com.example.grpc.
+ *
+ * <p>Sabe que DTO de respuesta corresponde a cada {@link ClientGrpcOperation} y hace de
+ * traductor JSON &lt;-&gt; objeto para las llamadas salientes hacia ms-client-service.
+ *
+ * @author Henry Perez
+ * @since 2026-07-05
+ * @version 1.0
  */
 @Component
 @Slf4j
@@ -33,6 +40,14 @@ class GrpcWireAdapter {
         return json;
     }
 
+    /**
+     * Deserializa la respuesta de ms-client-service al DTO que corresponde segun la
+     * operacion original (por ejemplo, {@code ClientDto} para las consultas de cliente).
+     *
+     * @author Henry Perez
+     * @since 2026-07-05
+     * @version 1.0
+     */
     <T> T bodyFromJson(ClientGrpcOperation operation, String payloadJson) {
         Class<T> type = responseType(operation);
         T body = fromJson(payloadJson, type);
