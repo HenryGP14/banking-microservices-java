@@ -1,6 +1,6 @@
 # Prueba MS — Banca (Clientes + Transacciones)
 
-Sistema bancario simple compuesto por **dos microservicios independientes**, cada uno con su propia base de datos PostgreSQL, comunicados entre sí por **gRPC** y expuestos al exterior por **REST + JWT**.
+Sistema bancario simple compuesto por **dos microservicios independientes**, cada uno con su propia base de datos PostgreSQL, comunicados entre sí por **gRPC** y expuestos al exterior por **REST + JWT**. Usando Java 21, Spring Boot 4.1.0 y PostgreSQL 16
 
 | Microservicio                                                  | Puerto REST | Puerto gRPC      | Base de datos     | Para qué sirve                                                          |
 | -------------------------------------------------------------- | ----------- | ---------------- | ----------------- | ----------------------------------------------------------------------- |
